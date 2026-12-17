@@ -1,14 +1,13 @@
 {% extends "base.html" %}
 {% block title %}BPO-Bib – {{ app_name }}{% endblock %}
 {% block head %}
-{% include "_terminal_style.html" %}
 <style>
   .bpo-tabs { display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem; }
-  .bpo-tabs [aria-selected="true"] { border-color:#3ddc97;background:rgb(61 220 151 / 15%);color:#c8ffe6; }
+  .bpo-tabs [aria-selected="true"] { border-color:var(--accent);background:rgb(var(--accent-rgb) / 15%);color:var(--accent-ink); }
   .bpo-tab-panel[hidden] { display:none; }
   .bpo-terminal { margin-top:1rem; }
-  .bpo-terminal th { color:#a5c7bd; }
-  .bpo-terminal tbody tr:hover { background:rgb(61 220 151 / 5%); }
+  .bpo-terminal th { color:var(--text-dim); }
+  .bpo-terminal tbody tr:hover { background:rgb(var(--accent-rgb) / 5%); }
   .bpo-filter { display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,.7fr) auto;align-items:end;gap:.8rem;margin-top:.7rem; }
   .bpo-filter label { min-width:0; }
   @media(max-width:560px) { .bpo-filter { grid-template-columns:1fr; } }

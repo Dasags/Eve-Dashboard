@@ -1,14 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Refinery – {{ app_name }}{% endblock %}
 {% block head %}
-{% include "_terminal_style.html" %}
 <style>
   .refinery-form,.refinery-results { display:grid;gap:1rem;margin-top:1rem; }
   .refinery-terminal { min-width:0; }
   .refinery-terminal textarea { min-height:13rem;font-family:ui-monospace,Consolas,monospace; }
-  .refinery-stat { border-color:rgb(61 220 151 / 18%);background:rgb(61 220 151 / 5%); }
-  .refinery-stat strong { color:#c8ffe6;overflow-wrap:anywhere; }
-  .refinery-terminal tbody tr:hover { background:rgb(61 220 151 / 5%); }
+  .refinery-stat { border-color:rgb(var(--accent-rgb) / 18%);background:rgb(var(--accent-rgb) / 5%); }
+  .refinery-stat strong { color:var(--accent-ink);overflow-wrap:anywhere; }
+  .refinery-terminal tbody tr:hover { background:rgb(var(--accent-rgb) / 5%); }
 </style>
 {% endblock %}
 {% block content %}
