@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Wallet – {{ app_name }}{% endblock %}
-{% block head %}{% include "_wallet_style.html" %}{% endblock %}
 {% block content %}
 <div class="eyebrow">Char-Dashboard · Wallet</div><h1>Wallet – {{ active_character.name if active_character else "Charakter" }}</h1>
 {% set next_url = "/wallet" %}{% include "_char_tiles.html" %}

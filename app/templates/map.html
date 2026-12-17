@@ -2,16 +2,16 @@
 {% block title %}Sternenkarte – {{ app_name }}{% endblock %}
 {% block head %}
 <style>
-  body.space-page footer { display:none; }
-  body.space-page header { position:relative; z-index:20; margin:0; width:100%; padding-inline:1rem; background:rgb(6 10 18 / 96%); border-bottom:1px solid #1f2b3d; }
-  body.space-page main { width:100%; padding:0; }
-  .galaxy { position:fixed; top:var(--nav-h,66px); right:0; bottom:0; left:0; overflow:hidden; background:#030611; color:#dce7f7; }
+  footer { display:none; }
+  main { padding:0; }
+  .galaxy { position:fixed; top:var(--nav-h,0px); right:0; bottom:0; left:var(--sidebar-w); overflow:hidden; background:#030611; color:#dce7f7; }
   .galaxy::before,.galaxy::after { content:""; position:absolute; inset:-20%; pointer-events:none; }
   .galaxy::before { opacity:.63; background:radial-gradient(ellipse at 48% 48%,transparent 6%,rgb(26 39 114 / 18%) 22%,transparent 36%),radial-gradient(ellipse at 51% 47%,transparent 20%,rgb(115 33 131 / 18%) 34%,transparent 50%),radial-gradient(ellipse at 57% 51%,rgb(29 86 177 / 20%) 0,transparent 31%),radial-gradient(ellipse at 41% 53%,rgb(95 35 135 / 15%) 0,transparent 34%); filter:blur(35px); transform:rotate(-18deg) scale(1.1); }
   .galaxy::after { opacity:.48; background-image:radial-gradient(1px 1px at 6% 13%,#fff 98%,transparent),radial-gradient(1px 1px at 19% 73%,#d7e8ff 98%,transparent),radial-gradient(1.5px 1.5px at 33% 28%,#fff 98%,transparent),radial-gradient(1px 1px at 48% 81%,#c2d7ff 98%,transparent),radial-gradient(1px 1px at 63% 11%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 78% 62%,#dce8ff 98%,transparent),radial-gradient(1px 1px at 91% 31%,#fff 98%,transparent); background-size:311px 257px,379px 331px,463px 389px,541px 433px,617px 499px,733px 563px,839px 617px; }
   #eve-map { position:absolute; inset:42px 0 0; width:100%; height:calc(100% - 42px); touch-action:none; cursor:grab; }
   #eve-map.dragging { cursor:grabbing; }
   .map-top { position:absolute; z-index:3; inset:0 0 auto; height:42px; display:flex; align-items:center; gap:0; padding:0 8px; border-bottom:1px solid #222836; background:rgb(5 8 15 / 94%); box-shadow:0 3px 20px #0008; }
+  @media(max-width:960px) { .galaxy { left:0; } }
   .map-brand { width:210px; flex:none; padding:0 12px; color:#e7edf7; font-weight:750; white-space:nowrap; }
   .map-brand span { margin-right:8px; color:#54c6db; }
   .map-top-tools { display:flex; align-items:center; gap:4px; min-width:0; }
@@ -600,7 +600,7 @@
   });
   canvas.addEventListener("pointercancel",()=>{drag=null;canvas.classList.remove("dragging");});
   canvas.addEventListener("wheel",event=>{event.preventDefault();const rect=canvas.getBoundingClientRect();zoom(event.deltaY<0?1.12:1/1.12,event.clientX-rect.left,event.clientY-rect.top);},{passive:false});
-  const header=document.querySelector("header"),galaxy=document.getElementById("galaxy");
+  const header=document.querySelector(".topbar"),galaxy=document.getElementById("galaxy");
   const syncNav=()=>{galaxy.style.setProperty("--nav-h",`${header.offsetHeight}px`);};
   syncNav();window.addEventListener("resize",syncNav);
   new ResizeObserver(resize).observe(canvas);

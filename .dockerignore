@@ -1,0 +1,16 @@
+.git
+.github
+.gitlab-ci.yml
+.cache
+.venv
+.env
+.env.*
+data/
+tests/
+docs/
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.idea
+.vscode
+*.md

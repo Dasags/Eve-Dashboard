@@ -1,0 +1,47 @@
+# GitLab CI/CD für EVE-World
+# 1. test:  führt die Python-Tests aus
+# 2. build: baut das Docker-Image und legt es in der GitLab Container Registry ab
+#           (Projekt → Deploy → Container Registry). Läuft auf dem Default-Branch und bei Tags (v1.2.3).
+# Hinweis: Der Build nutzt Docker-in-Docker. Auf gitlab.com funktioniert das mit den Shared Runners;
+# eigene Runner müssen dafür im privileged-Modus laufen.
+
+stages:
+  - test
+  - build
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+test:
+  stage: test
+  image: python:3.12-slim
+  cache:
+    key: pip-$CI_COMMIT_REF_SLUG
+    paths: [.cache/pip]
+  script:
+    - pip install -r requirements.txt pytest
+    - python -m pytest -q
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+build-image:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - |
+      TAGS="-t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+      if [ -n "$CI_COMMIT_TAG" ]; then TAGS="$TAGS -t $CI_REGISTRY_IMAGE:${CI_COMMIT_TAG#v}"; fi
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then TAGS="$TAGS -t $CI_REGISTRY_IMAGE:latest"; fi
+      docker build --pull $TAGS .
+      docker push --all-tags "$CI_REGISTRY_IMAGE"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v/

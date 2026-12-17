@@ -1,95 +1,105 @@
+{% from "_icons.html" import icon, logo %}
+{%- set path = request.url.path -%}
+{%- set enabled = (nav_primary + nav_rest)|map(attribute="name")|list -%}
+{%- set labels = {
+  "skills": "Skills", "wallet": "Wallet", "assets": "Assets", "marketwatcher": "Marketwatcher",
+  "industry": "Industry", "refinery": "Refinery", "planetary-industry": "Planetary Industry",
+  "bpo-bib": "BPO-Bib", "incursions": "Incursions", "fitting": "Fitting-Tool",
+} -%}
+{%- set groups = [
+  ("pilot", "Pilot", ["skills"]),
+  ("trade", "Handel & Besitz", ["wallet", "assets", "marketwatcher"]),
+  ("industry", "Industrie", ["industry", "refinery", "planetary-industry", "bpo-bib"]),
+  ("universe", "Universum & Flotte", ["incursions", "fitting"]),
+] -%}
+{%- set grouped = labels.keys()|list -%}
+{#- Akzentfarbe der aktuellen Seite nach Modulgruppe -#}
+{%- set ns = namespace(accent="pilot") -%}
+{%- for key, _, names in groups -%}
+  {%- for name in names -%}{%- if path.startswith("/" ~ name) -%}{%- set ns.accent = key -%}{%- endif -%}{%- endfor -%}
+{%- endfor -%}
+{%- if path.startswith("/map") -%}{%- set ns.accent = "universe" -%}{%- elif path.startswith("/admin") -%}{%- set ns.accent = "admin" -%}{%- endif -%}
+{%- macro navlink(href, label, ico, active) -%}
+<a href="{{ href }}" class="{{ 'active' if active }}"{% if active %} aria-current="page"{% endif %}>{{ icon(ico) }}<span>{{ label }}</span></a>
+{%- endmacro -%}
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1019">
+<meta name="theme-color" content="#050912">
 <title>{% block title %}{{ app_name }}{% endblock %}</title>
-<style>
-  :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0b1019; color:#e7edf7; }
-  * { box-sizing:border-box; }
-  body { min-width:320px; margin:0; background:radial-gradient(ellipse at 50% 0,#172438 0,#0b1019 52rem); }
-  body.space-page { min-height:100vh; color:#e7edf7; background-color:#050912; background-image:radial-gradient(ellipse at 20% 5%,rgb(30 55 88 / 45%),transparent 44rem),radial-gradient(ellipse at 86% 44%,rgb(30 24 65 / 34%),transparent 42rem),linear-gradient(180deg,#050912,#090f1c 60%,#050912); }
-  body.space-page::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5; background-image:radial-gradient(1px 1px at 7% 18%,#e0efff 98%,transparent),radial-gradient(1px 1px at 29% 71%,#a8c9f5 98%,transparent),radial-gradient(1.5px 1.5px at 61% 28%,#fff 98%,transparent),radial-gradient(1px 1px at 83% 82%,#c8dfff 98%,transparent),radial-gradient(1px 1px at 94% 12%,#fff 98%,transparent); background-size:311px 257px,379px 331px,463px 389px,541px 433px,617px 499px; }
-  a { color:#8bc4ff; text-decoration:none; }
-  a:hover { color:#c6e4ff; }
-  header, main, footer { width:min(100% - 2rem, 1180px); margin-inline:auto; }
-  body.space-page header, body.space-page main, body.space-page footer { position:relative; z-index:1; width:calc(100% - 2rem); max-width:none; }
-  body.space-page header { min-height:58px; }
-  body.space-page main { padding-block:1rem 2rem; }
-  header { min-height:66px; display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid #243247; }
-  .brand { display:flex; align-items:center; gap:.65rem; color:#e7edf7; font-weight:750; letter-spacing:.025em; white-space:nowrap; }
-  .mark { display:grid; width:2rem; aspect-ratio:1; place-items:center; border:1px solid #31527a; border-radius:.55rem; color:#8bc4ff; }
-  nav { display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; justify-content:flex-end; }
-  nav a, nav button { color:#9eacc0; font-size:.88rem; }
-  nav a.active { color:#8bc4ff; }
-  nav form { display:inline; }
-  main { padding-block:2rem 3rem; }
-  h1 { margin:.25rem 0 1.25rem; font-size:clamp(1.7rem,4vw,2.4rem); letter-spacing:-.03em; }
-  h2 { margin:0 0 1rem; font-size:1.15rem; }
-  h3 { margin:.1rem 0 .6rem; font-size:1rem; }
-  p { line-height:1.65; }
-  .muted, .hint { color:#8d9cb1; }
-  .eyebrow { color:#8bc4ff; font-size:.78rem; letter-spacing:.09em; text-transform:uppercase; }
-  .panel, .card { padding:1.1rem; border:1px solid rgb(120 160 220 / 22%); border-radius:.85rem; background:rgb(10 18 32 / 38%); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
-  .grid { display:grid; gap:1rem; }
-  .grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .button, button { display:inline-flex; align-items:center; justify-content:center; min-height:2.4rem; padding:.55rem .85rem; border:1px solid #34465d; border-radius:.55rem; background:rgb(20 33 53 / 55%); color:#dcecff; font:inherit; font-size:.9rem; cursor:pointer; }
-  .button.primary, button.primary { border-color:#4774a2; background:#17304a; }
-  button.danger { border-color:#67404a; background:#321c25; color:#ffd2d4; }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  input, select, textarea { width:100%; min-height:2.45rem; padding:.55rem .7rem; border:1px solid rgb(120 160 220 / 28%); border-radius:.45rem; background:rgb(5 10 20 / 45%); color:#e7edf7; font:inherit; }
-  input[type=checkbox] { width:1rem; min-height:1rem; accent-color:#58a6ff; }
-  textarea { min-height:6rem; resize:vertical; }
-  label { display:grid; gap:.4rem; color:#aab8ca; font-size:.9rem; }
-  .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
-  .form-actions { display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1rem; }
-  .notice { margin:1rem 0; padding:.75rem 1rem; border-left:2px solid #527da8; background:rgb(10 18 32 / 45%); color:#b9c8da; }
-  .error { border-color:#a74d58; color:#ffc8cc; }
-  .pill { display:inline-flex; align-items:center; padding:.25rem .55rem; border:1px solid #34465d; border-radius:999px; color:#aab8ca; font-size:.78rem; }
-  .pill.good { border-color:#276947; color:#79ddb0; }
-  .pill.off { color:#8494aa; }
-  .toolbar { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
-  .toolbar form { display:flex; gap:.5rem; }
-  .toolbar select { min-width:10rem; }
-  .table-wrap { overflow:auto; }
-  table { width:100%; border-collapse:collapse; white-space:nowrap; }
-  th, td { padding:.65rem .6rem; border-bottom:1px solid rgb(120 160 220 / 14%); text-align:left; }
-  th { color:#8394ac; font-size:.78rem; font-weight:600; }
-  footer { padding-block:1.1rem 1.8rem; border-top:1px solid #1f2b3d; color:#718198; font-size:.82rem; }
-  @media(max-width:800px) { header { align-items:flex-start; flex-direction:column; padding-block:1rem; } nav { justify-content:flex-start; } }
-  @media(max-width:650px) { .grid.two,.grid.three,.form-grid { grid-template-columns:1fr; } }
-</style>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
 {% block head %}{% endblock %}
 </head>
-<body class="space-page">
-<header>
-  <a class="brand" href="/"><span class="mark" aria-hidden="true">E</span>{{ app_name }}</a>
-  <nav aria-label="Hauptnavigation">
-    <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Übersicht</a>
-    <a href="/map" class="{% if request.url.path == '/map' %}active{% endif %}">Sternenkarte</a>
-    {% if active_character %}
-      {% if dashboard_enabled %}
-        <a href="/dashboard" class="{% if request.url.path == '/dashboard' %}active{% endif %}">Char-Dashboard</a>
-      {% endif %}
-      {% for item in nav_primary %}
-        <a href="/{{ item.name }}" class="{% if request.url.path.startswith('/' ~ item.name) %}active{% endif %}">{{ 'BPO-Bib' if item.name == 'bpo-bib' else item.name|replace('-', ' ')|title }}</a>
-      {% endfor %}
-      <a href="/auth/chars" class="{% if request.url.path == '/auth/chars' %}active{% endif %}">Charaktere</a>
-      {% for item in nav_rest %}
-        <a href="/{{ item.name }}" class="{% if request.url.path.startswith('/' ~ item.name) %}active{% endif %}">{{ item.name|replace('-', ' ')|title }}</a>
-      {% endfor %}
-      <span class="pill">{{ active_character.name }}</span>
-      <form method="post" action="/auth/logout"><button type="submit">Abmelden</button></form>
-    {% else %}
-      <a href="/auth/login">Mit EVE anmelden</a>
-    {% endif %}
-    <a href="/admin/login">Admin</a>
-  </nav>
+<body class="space-page" data-accent="{{ ns.accent }}">
+<header class="topbar">
+  <a class="brand" href="/">{{ logo() }}<span>{{ app_name }}</span></a>
+  <button type="button" class="nav-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Navigation öffnen">{{ icon("menu") }}</button>
 </header>
-<main>{% block content %}{% endblock %}</main>
-<footer>{{ app_name }} · EVE Online Dashboard</footer>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/">{{ logo() }}<span>{{ app_name }}<small>EVE Online Dashboard</small></span></a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <div class="nav-group" data-group="pilot">
+        <span>Pilot</span>
+        {{ navlink("/", "Übersicht", "home", path == "/") }}
+        {% if active_character %}
+          {% if dashboard_enabled %}{{ navlink("/dashboard", "Char-Dashboard", "dashboard", path == "/dashboard") }}{% endif %}
+          {{ navlink("/auth/chars", "Charaktere", "characters", path == "/auth/chars") }}
+          {% if "skills" in enabled %}{{ navlink("/skills", "Skills", "skills", path.startswith("/skills")) }}{% endif %}
+        {% endif %}
+      </div>
+      {% for key, title, names in groups[1:] %}
+        {% set visible = names|select("in", enabled)|list if active_character else [] %}
+        {% if visible or key == "universe" %}
+        <div class="nav-group" data-group="{{ key }}">
+          <span>{{ title }}</span>
+          {% if key == "universe" %}{{ navlink("/map", "Sternenkarte", "map", path == "/map") }}{% endif %}
+          {% for name in visible %}{{ navlink("/" ~ name, labels[name], name, path.startswith("/" ~ name)) }}{% endfor %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      {% set others = enabled|reject("in", grouped)|list if active_character else [] %}
+      {% if others %}
+      <div class="nav-group" data-group="other">
+        <span>Weitere</span>
+        {% for name in others %}{{ navlink("/" ~ name, name|replace("-", " ")|title, name, path.startswith("/" ~ name)) }}{% endfor %}
+      </div>
+      {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      {% if active_character %}
+        <a class="pilot-chip" href="/auth/chars" title="Charaktere verwalten">
+          <img src="https://images.evetech.net/characters/{{ active_character.id }}/portrait?size=64" alt="" width="36" height="36" loading="lazy">
+          <span>{{ active_character.name }}<small>Aktiver Pilot</small></span>
+        </a>
+        <div class="sidebar-actions">
+          <a class="button" href="/admin/login">{{ icon("admin") }}Admin</a>
+          <form method="post" action="/auth/logout"><button type="submit">{{ icon("logout") }}Abmelden</button></form>
+        </div>
+      {% else %}
+        <a class="button primary" href="/auth/login">{{ icon("login") }}Mit EVE anmelden</a>
+        <div class="sidebar-actions"><a class="button" href="/admin/login">{{ icon("admin") }}Admin</a></div>
+      {% endif %}
+    </div>
+  </aside>
+  <div class="scrim" data-nav-close></div>
+  <div class="content">
+    <main>{% block content %}{% endblock %}</main>
+    <footer><span>{{ app_name }} · EVE Online Dashboard</span><span>Daten: ESI · zKillboard · Fuzzwork SDE</span></footer>
+  </div>
+</div>
+<script>
+  (() => {
+    const toggle = document.querySelector(".nav-toggle");
+    const set = open => { document.body.classList.toggle("nav-open", open); toggle.setAttribute("aria-expanded", open); };
+    toggle.addEventListener("click", () => set(!document.body.classList.contains("nav-open")));
+    document.querySelector("[data-nav-close]").addEventListener("click", () => set(false));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+  })();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

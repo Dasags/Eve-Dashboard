@@ -1,40 +1,39 @@
 {% extends "base.html" %}
 {% block title %}Planetary Industry – {{ app_name }}{% endblock %}
 {% block head %}
-{% include "_terminal_style.html" %}
 <style>
   .bpo-tabs { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; }
-  .bpo-tabs [aria-selected="true"] { border-color:#4774a2; background:#17304a; }
+  .bpo-tabs [aria-selected="true"] { border-color:var(--accent); background:rgb(var(--accent-rgb) / 15%); color:var(--accent-ink); }
   .pi-focus { display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center; margin:1rem 0; }
   .pi-focus > div { flex:1; min-width:260px; }
-  .pi-line { display:flex; justify-content:space-between; gap:1rem; padding:.4rem .7rem; margin:.3rem 0; border-left:3px solid #3ddc97; background:rgb(61 220 151 / 8%); }
+  .pi-line { display:flex; justify-content:space-between; gap:1rem; padding:.4rem .7rem; margin:.3rem 0; border-left:3px solid var(--accent); background:rgb(var(--accent-rgb) / 8%); }
   .pi-line.soon { border-color:#f2c94c; background:rgb(242 201 76 / 8%); }
   .pi-line.expired { border-color:#ef5350; background:rgb(239 83 80 / 8%); }
   .pi-factories { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:.5rem; margin-top:.4rem; }
-  .pi-factory { display:flex; gap:.6rem; align-items:center; padding:.4rem .6rem; border-left:3px solid #3ddc97; background:rgb(61 220 151 / 8%); }
+  .pi-factory { display:flex; gap:.6rem; align-items:center; padding:.4rem .6rem; border-left:3px solid var(--accent); background:rgb(var(--accent-rgb) / 8%); }
   .pi-factory.expired { border-color:#ef5350; background:rgb(239 83 80 / 8%); } .pi-factory.idle { border-color:#4774a2; background:rgb(71 116 162 / 8%); }
   .pi-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:.7rem; }
-  .pi-card { display:flex; gap:.7rem; align-items:center; padding:.6rem; border:1px solid #3ddc97; border-radius:8px; color:inherit; text-decoration:none; background:rgb(10 18 32 / 38%); }
+  .pi-card { display:flex; gap:.7rem; align-items:center; padding:.6rem; border:1px solid var(--accent); border-radius:8px; color:inherit; text-decoration:none; background:rgb(10 18 32 / 38%); }
   .pi-card.soon { border-color:#f2c94c; } .pi-card.expired { border-color:#ef5350; } .pi-card.idle { border-color:#4774a2; }
   .pi-card.active { box-shadow:0 0 0 2px rgb(255 255 255 / 25%); }
   .pi-ring .track { fill:none; stroke:rgb(255 255 255 / 12%); stroke-width:5; }
-  .pi-ring .arc { fill:none; stroke:#3ddc97; stroke-width:5; stroke-linecap:round; }
+  .pi-ring .arc { fill:none; stroke:var(--accent); stroke-width:5; stroke-linecap:round; }
   .pi-ring.soon .arc { stroke:#f2c94c; } .pi-ring.expired .arc { stroke:#ef5350; } .pi-ring.idle .arc { stroke:#4774a2; }
   .pi-ring .planet { fill:#6b7a8f; }
   .pt-temperate { fill:#4f9d69 !important; } .pt-ice { fill:#bfe3f2 !important; } .pt-gas { fill:#d9a05b !important; }
   .pt-oceanic { fill:#2f6fb5 !important; } .pt-lava { fill:#d9542b !important; } .pt-barren { fill:#a38b6d !important; }
   .pt-storm { fill:#7f6fb5 !important; } .pt-plasma { fill:#e0457b !important; }
-  .pi-focus > svg { flex:none; filter:drop-shadow(0 0 14px rgb(61 220 151 / 45%)); }
-  .pi-ring .arc { filter:drop-shadow(0 0 3px currentColor); color:#3ddc97; }
+  .pi-focus > svg { flex:none; filter:drop-shadow(0 0 14px rgb(var(--accent-rgb) / 45%)); }
+  .pi-ring .arc { filter:drop-shadow(0 0 3px currentColor); color:var(--accent); }
   .pi-ring.soon .arc { color:#f2c94c; } .pi-ring.expired .arc { color:#ef5350; } .pi-ring.idle .arc { color:#4774a2; }
-  .pi-ring .orbit { fill:none; stroke:rgb(61 220 151 / 35%); stroke-width:.6; stroke-dasharray:2 5; transform-origin:50px 50px; animation:pi-spin 40s linear infinite; }
+  .pi-ring .orbit { fill:none; stroke:rgb(var(--accent-rgb) / 35%); stroke-width:.6; stroke-dasharray:2 5; transform-origin:50px 50px; animation:pi-spin 40s linear infinite; }
   .pi-ring.expired .orbit { stroke:rgb(239 83 80 / 45%); } .pi-ring.soon .orbit { stroke:rgb(242 201 76 / 45%); }
   .pi-ring.expired .arc,.pi-card.expired,.pi-line.expired { animation:pi-pulse 2s ease-in-out infinite; }
   .pi-ring .planet { transform-origin:50px 50px; }
-  .pi-line,.pi-factory { border-radius:2px; box-shadow:0 0 12px rgb(61 220 151 / 7%) inset; }
+  .pi-line,.pi-factory { border-radius:2px; box-shadow:0 0 12px rgb(var(--accent-rgb) / 7%) inset; }
   .pi-line.soon,.pi-factory.soon { box-shadow:0 0 12px rgb(242 201 76 / 7%) inset; }
-  .pi-line strong { font-family:ui-monospace,Consolas,monospace; color:#c8ffe6; }
-  .pi-card { transition:transform .15s,box-shadow .15s; box-shadow:0 0 12px rgb(61 220 151 / 12%); }
+  .pi-line strong { font-family:ui-monospace,Consolas,monospace; color:var(--accent-ink); }
+  .pi-card { transition:transform .15s,box-shadow .15s; box-shadow:0 0 12px rgb(var(--accent-rgb) / 12%); }
   .pi-card.soon { box-shadow:0 0 12px rgb(242 201 76 / 15%); } .pi-card.expired { box-shadow:0 0 12px rgb(239 83 80 / 18%); }
   .pi-card:hover { transform:translateY(-2px); }
   .pi-card small { font-family:ui-monospace,Consolas,monospace; color:#9fb0c4; }
@@ -211,7 +210,7 @@
   <section class="panel" style="margin-top:1rem">
     <h2>Profitabilitätsanalyse</h2>
     {% if best %}
-    <div class="notice" style="border-color:var(--accent,#3ddc97)">
+    <div class="notice" style="border-color:var(--accent)">
       <div class="eyebrow">Bester Verkaufsstandort</div>
       <strong style="font-size:1.4rem">Verkaufen in {{ best.location.name }}</strong>
       <div>{{ plan.product }} · {{ plan.output_quantity }} Stk. · Gewinn <strong>{{ best.summary.margin|isk }} ISK</strong>{% if best.summary.margin_pct is not none %} ({{ "%.1f"|format(best.summary.margin_pct) }} %){% endif %}</div>
@@ -239,7 +238,7 @@
         <td>{{ r.name }}</td><td>{{ "Kaufen" if r.kind == "Kaufen" else ("Kaufen (alternativ herstellen)" if r.bought else "Herstellen") }}</td><td>{{ r.quantity }}</td>
         <td>{{ r.cycles if r.cycles else "—" }}</td><td>{{ r.seconds|duration if r.seconds else "—" }}</td>
         <td>{{ r.sell|isk if r.sell is not none else "—" }}</td><td>{{ r.cost|isk if r.cost is not none else "—" }}</td>
-        <td style="color:{{ '#3ddc97' if r.profit is not none and r.profit >= 0 else '#ff6b7a' }}">{{ r.profit|isk if r.profit is not none else "—" }}</td>
+        <td style="color:{{ 'var(--good)' if r.profit is not none and r.profit >= 0 else 'var(--bad)' }}">{{ r.profit|isk if r.profit is not none else "—" }}</td>
         <td>{{ "%.1f %%"|format(r.margin) if r.margin is not none else "—" }}</td>
       </tr>{% endfor %}
     </tbody></table></div>
@@ -270,7 +269,7 @@
       {% for row in analysis["items"] %}<tr>
         <td>{% for _ in range(row.depth) %}↳ {% endfor %}{{ row.name }}</td><td>{{ "P" ~ row.tier if row.tier is not none else "—" }}</td><td>{{ row.quantity }}</td>
         <td>{% if row.kind == "Herstellen" %}{{ row.cycles }} Zyklen · {{ row.seconds|duration }}{% else %}Kaufen{% endif %}</td>
-        {% for price in row.prices %}<td {% if row.cheapest and price.location.id == row.cheapest.location.id %}style="color:#3ddc97;font-weight:600"{% endif %}>{{ price.price|isk if price.price is not none else "—" }}</td>{% endfor %}
+        {% for price in row.prices %}<td {% if row.cheapest and price.location.id == row.cheapest.location.id %}style="color:var(--accent);font-weight:600"{% endif %}>{{ price.price|isk if price.price is not none else "—" }}</td>{% endfor %}
         <td>{{ row.cheapest.location.name if row.cheapest else "—" }}</td><td>{{ "%.1f %%"|format(row.spread_pct) if row.spread_pct is not none else "—" }}</td>
       </tr>{% endfor %}
     </tbody></table></div>

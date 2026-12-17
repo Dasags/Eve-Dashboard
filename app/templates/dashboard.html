@@ -1,27 +1,26 @@
 {% extends "base.html" %}
 {% block title %}{{ character.name }} – {{ app_name }}{% endblock %}
 {% block head %}
-{% include "_terminal_style.html" %}
 <style>
   .dashboard-header { display:flex; align-items:center; gap:1rem; }
   .dashboard-header img { flex:none; border-radius:.7rem; background:#111b29; }
   .dashboard-summary { margin-top:.8rem; }
-  .dashboard-summary .eyebrow { color:#3ddc97; }
+  .dashboard-summary .eyebrow { color:var(--accent); }
   .dashboard-section { margin-top:1rem; }
   .dashboard-section-head { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:.8rem; }
   .dashboard-section-head h2 { margin:0; }
   .dashboard-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:.8rem; }
-  .dashboard-card { min-width:0; border-color:rgb(61 220 151 / 26%); background:rgb(10 25 28 / 48%); box-shadow:0 0 12px rgb(61 220 151 / 8%) inset; }
-  .dashboard-card.active { border-color:#3ddc97; box-shadow:0 0 12px rgb(61 220 151 / 20%); }
+  .dashboard-card { min-width:0; border-color:rgb(var(--accent-rgb) / 26%); background:rgb(var(--accent-rgb) / 6%); box-shadow:0 0 12px rgb(var(--accent-rgb) / 8%) inset; }
+  .dashboard-card.active { border-color:var(--accent); box-shadow:0 0 12px rgb(var(--accent-rgb) / 20%); }
   .dashboard-card-head { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem; }
   .dashboard-card-head img { flex:none; border-radius:.5rem; }
   .dashboard-card-head > div { flex:1; min-width:130px; overflow-wrap:anywhere; }
-  .dashboard-wallet { margin-top:.8rem; padding:.55rem .7rem; border-left:3px solid #3ddc97; background:rgb(61 220 151 / 8%); }
-  .dashboard-wallet strong { display:block; color:#c8ffe6; font-family:ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
+  .dashboard-wallet { margin-top:.8rem; padding:.55rem .7rem; border-left:3px solid var(--accent); background:rgb(var(--accent-rgb) / 8%); }
+  .dashboard-wallet strong { display:block; color:var(--accent-ink); font-family:ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
   .dashboard-wallet .hint { font-size:.8rem; }
   .dashboard-queue { margin-top:.8rem; }
-  .dashboard-terminal-table th { color:#a5c7bd; }
-  .dashboard-terminal-table tbody tr:hover { background:rgb(61 220 151 / 5%); }
+  .dashboard-terminal-table th { color:var(--text-dim); }
+  .dashboard-terminal-table tbody tr:hover { background:rgb(var(--accent-rgb) / 5%); }
 </style>
 {% endblock %}
 {% block content %}

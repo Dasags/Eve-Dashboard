@@ -3,3 +3,10 @@ __pycache__/
 .env
 data/
 .venv/
+.env.*
+!.env.example
+.pytest_cache/
+.cache/
+.idea/
+.vscode/
+.DS_Store

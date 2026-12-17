@@ -1,0 +1,29 @@
+{# Linien-Icons (24px-Raster, stroke = currentColor). Verwendung: {{ icon("wallet") }} #}
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == "home" -%}<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>
+{%- elif name == "dashboard" -%}<rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.5"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/>
+{%- elif name == "characters" -%}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>
+{%- elif name == "skills" -%}<path d="M12 3 4 7l8 4 8-4-8-4Z"/><path d="m4 12 8 4 8-4"/><path d="m4 17 8 4 8-4"/>
+{%- elif name == "wallet" -%}<path d="M4 7.5h14.5A2.5 2.5 0 0 1 21 10v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18V6a2.5 2.5 0 0 1 2.5-2.5H17"/><circle cx="16.5" cy="14" r="1.3"/>
+{%- elif name == "assets" -%}<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>
+{%- elif name == "marketwatcher" -%}<path d="M3 20h18"/><path d="m4 15 5-5 4 3 7-7"/><path d="M15 6h5v5"/>
+{%- elif name == "bpo-bib" -%}<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M9 3.5v17M13 13h4M13 16.5h2.5"/>
+{%- elif name == "industry" -%}<path d="M3 21V11l5 3V11l5 3V7l8 4v10Z"/><path d="M7 17.5h2M12 17.5h2M17 17.5h2"/>
+{%- elif name == "refinery" -%}<path d="M9 3h6M10 3v5.5L4.5 18A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-3L14 8.5V3"/><path d="M7 15h10"/>
+{%- elif name == "planetary-industry" -%}<circle cx="12" cy="12" r="6"/><path d="M3.5 15.5c-1.5 2 2.2 3 8.5 1.3s10-4.8 8.5-6.6c-.6-.7-2-.9-3.9-.6"/>
+{%- elif name == "map" -%}<circle cx="5" cy="6" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="19" cy="18" r="2"/><path d="m6.6 7.3 4 4.4M16.4 6.2l-3.2 5.2M10.6 14.3l-3.2 3.4M13.7 13.8l3.6 3"/>
+{%- elif name == "incursions" -%}<path d="M12 3 2.5 20h19Z"/><path d="M12 9.5v4.5M12 17h.01"/>
+{%- elif name == "fitting" -%}<path d="M12 2.5 15 9l6.5 2.5L15 14l-3 7.5L9 14l-6.5-2.5L9 9Z"/><circle cx="12" cy="11.5" r="1.6"/>
+{%- elif name == "admin" -%}<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>
+{%- elif name == "login" -%}<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/>
+{%- elif name == "logout" -%}<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>
+{%- elif name == "menu" -%}<path d="M4 6h16M4 12h16M4 18h16"/>
+{%- else -%}<circle cx="12" cy="12" r="8"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro logo() -%}
+<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M32 7 53.6 19.5v25L32 57 10.4 44.5v-25Z" opacity=".5"/><circle cx="32" cy="32" r="11.5"/><path d="M14 38c9-6.5 27-10.5 36-12" stroke-linecap="round"/></g><circle cx="32" cy="32" r="4" fill="currentColor"/></svg>
+{%- endmacro %}
