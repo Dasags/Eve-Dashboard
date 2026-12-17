@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Reaction Browser – {{ app_name }}{% endblock %}
+{% block head %}
+<style>
+  .rb-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; margin-top:1rem; }
+  .rb-layout > * { min-width:0; }
+  .rb-form .form-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .rb-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin-bottom:1rem; }
+  .rb-stat { padding:.75rem .9rem; border-left:3px solid var(--accent); border-radius:2px; background:rgb(var(--accent-rgb) / 7%); }
+  .rb-stat small { display:block; color:var(--text-muted); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; }
+  .rb-stat strong { display:block; margin-top:.25rem; color:var(--accent-ink); font:700 1.15rem var(--font-mono); overflow-wrap:anywhere; }
+  .rb-filters { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-bottom:.8rem; }
+  .rb-filters input[type=search] { flex:1 1 14rem; width:auto; }
+  .rb-filters select { width:auto; min-width:9rem; }
+  .rb-count { margin-left:auto; color:var(--text-muted); font-size:.82rem; }
+  .rb-table { max-height:70vh; }
+  .rb-table td.num, .rb-table th.num { text-align:right; font-family:var(--font-mono); font-size:.84rem; }
+  .rb-table th[data-sort] { cursor:pointer; user-select:none; }
+  .rb-table th[data-sort]:hover { color:var(--text); }
+  .rb-table th[aria-sort="descending"]::after { content:" ↓"; color:var(--accent); }
+  .rb-table th[aria-sort="ascending"]::after { content:" ↑"; color:var(--accent); }
+  .rb-name { display:flex; align-items:center; gap:.55rem; }
+  .rb-name img { width:28px; height:28px; border-radius:.3rem; background:#111b29; }
+  .rb-tag { display:inline-block; margin-left:.4rem; padding:.05rem .4rem; border:1px solid var(--line-strong); border-radius:999px; color:var(--text-muted); font-size:.66rem; vertical-align:middle; }
+  .rb-good { color:var(--good); } .rb-bad { color:var(--bad); }
+  .rb-row details { margin-top:.35rem; color:var(--text-muted); font-size:.78rem; white-space:normal; }
+  .rb-row summary { cursor:pointer; }
+  @media(max-width:1000px) { .rb-form .form-grid, .rb-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:560px) { .rb-form .form-grid, .rb-stats { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="eyebrow">Industrie · Reaktionen</div><h1>Reaction Browser</h1>
+<div class="rb-layout">
+  <form method="get" action="/reaction-browser" class="panel pi-terminal rb-form">
+    <input type="hidden" name="calculate" value="1">
+    <div class="eyebrow pi-mono">REACTION-TERMINAL // PARAMETER</div>
+    <h2>Alle Reaktionsformeln berechnen</h2>
+    <div class="form-grid">
+      <label>Läufe je Formel<input type="number" name="runs" min="1" max="10000" step="1" value="{{ form.runs }}" required></label>
+      <label>Handelsknoten<select name="hub">{% for key, hub in hubs.items() %}<option value="{{ key }}" {% if form.hub == key %}selected{% endif %}>{{ hub.label }}</option>{% endfor %}</select></label>
+      <label>Einkauf zu<select name="input_side"><option value="sell" {% if form.input_side == "sell" %}selected{% endif %}>Sell-Orders (sofort kaufen)</option><option value="buy" {% if form.input_side == "buy" %}selected{% endif %}>Buy-Orders (eigene Kauforder)</option></select></label>
+      <label>Verkauf zu<select name="output_side"><option value="sell" {% if form.output_side == "sell" %}selected{% endif %}>Sell-Orders (eigene Verkaufsorder)</option><option value="buy" {% if form.output_side == "buy" %}selected{% endif %}>Buy-Orders (sofort verkaufen)</option></select></label>
+      <label>Material-Bonus % (Rigs)<input type="number" name="material_bonus" min="0" max="10" step="any" value="{{ form.material_bonus }}"></label>
+      <label>Systemkostenindex %<input type="number" name="system_cost_index" min="0" max="100" step="any" value="{{ form.system_cost_index }}"></label>
+      <label>Anlagensteuer %<input type="number" name="facility_tax" min="0" max="50" step="any" value="{{ form.facility_tax }}"></label>
+      <label>Reactions-Skill<select name="reactions_skill">{% for level in range(6) %}<option value="{{ level }}" {% if form.reactions_skill == level|string %}selected{% endif %}>Level {{ level }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="form-actions"><button class="primary">Alle Reaktionen berechnen</button></div>
+    <p class="hint">Material-Bonus: Reaktions-Rigs der Structure, z. B. T1 2,0 % bzw. T2 2,4 % (im Nullsec mit Sicherheitsmultiplikator). Systemkostenindex für Reaktionen aus dem Industrie-Fenster des Systems übernehmen.</p>
+  </form>
+
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  {% if price_note %}<p class="notice">{{ price_note }}</p>{% endif %}
+
+  {% if rows is not none %}
+  {% set profitable = rows|selectattr("profit")|selectattr("profit", "gt", 0)|list %}
+  {% set best = rows|selectattr("profit_per_hour")|sort(attribute="profit_per_hour", reverse=true)|first %}
+  <section class="panel pi-terminal">
+    <div class="eyebrow pi-mono">REACTION-TERMINAL // PROFITABILITÄT · {{ hubs[form.hub].label|upper }}</div>
+    <h2>Ergebnis für {{ form.runs }} Lauf{{ "e" if form.runs != "1" }}</h2>
+    <div class="rb-stats">
+      <div class="rb-stat"><small>Bester Gewinn</small><strong>{{ (rows[0].profit|isk ~ " ISK") if rows and rows[0].profit is not none else "—" }}</strong><span class="hint">{{ rows[0].name if rows and rows[0].profit is not none }}</span></div>
+      <div class="rb-stat"><small>Bester Gewinn / Stunde</small><strong>{{ (best.profit_per_hour|isk ~ " ISK") if best else "—" }}</strong><span class="hint">{{ best.name if best }}</span></div>
+      <div class="rb-stat"><small>Profitable Formeln</small><strong>{{ profitable|length }} / {{ rows|length }}</strong></div>
+      <div class="rb-stat"><small>Ohne Marktpreis</small><strong>{{ rows|selectattr("missing")|list|length }}</strong></div>
+    </div>
+
+    <div class="rb-filters" role="search">
+      <input type="search" id="rb-search" placeholder="Nach Name filtern …" aria-label="Nach Name filtern">
+      <select id="rb-category" aria-label="Kategorie"><option value="">Alle Kategorien</option><option>Composite</option><option>Biochemical</option><option>Hybrid</option><option>Sonstige</option></select>
+      <select id="rb-complexity" aria-label="Komplexität"><option value="">Alle Stufen</option><option value="intermediate">Einfach (Rohstoffe)</option><option value="complex">Komplex (aus Reaktionen)</option></select>
+      <label style="display:flex;align-items:center;gap:.4rem"><input type="checkbox" id="rb-profitable"> nur profitabel</label>
+      <span class="rb-count" id="rb-count" aria-live="polite">{{ rows|length }} von {{ rows|length }} Reaktionen</span>
+    </div>
+
+    <div class="table-wrap rb-table">
+      <table id="rb-table">
+        <thead><tr>
+          <th data-sort="name" data-type="text">Produkt</th>
+          <th class="num" data-sort="output">Menge</th>
+          <th class="num" data-sort="input">Materialkosten</th>
+          <th class="num" data-sort="value">Verkaufswert</th>
+          <th class="num" data-sort="job">Jobkosten</th>
+          <th class="num" data-sort="scc">SCC 4 %</th>
+          <th class="num" data-sort="profit" aria-sort="descending">Gewinn</th>
+          <th class="num" data-sort="unit">Gewinn / Stk.</th>
+          <th class="num" data-sort="margin">Marge</th>
+          <th class="num" data-sort="hour">Gewinn / h</th>
+        </tr></thead>
+        <tbody>
+        {% for row in rows %}
+          <tr class="rb-row" data-name="{{ row.name|lower }}" data-category="{{ row.category }}" data-complexity="{{ row.complexity }}"
+              data-output="{{ row.output_total }}" data-input="{{ row.input_cost if row.input_cost is not none else '' }}" data-value="{{ row.output_value if row.output_value is not none else '' }}"
+              data-job="{{ row.job_cost }}" data-scc="{{ row.scc_fee }}" data-profit="{{ row.profit if row.profit is not none else '' }}"
+              data-unit="{{ row.profit_per_unit if row.profit_per_unit is not none else '' }}" data-margin="{{ row.margin if row.margin is not none else '' }}"
+              data-hour="{{ row.profit_per_hour if row.profit_per_hour is not none else '' }}">
+            <td>
+              <div class="rb-name">
+                <img src="https://images.evetech.net/types/{{ row.product_id }}/icon?size=32" alt="" width="28" height="28" loading="lazy">
+                <span>{{ row.name }}<span class="rb-tag">{{ row.category }}</span>{% if row.complexity == "complex" %}<span class="rb-tag">komplex</span>{% endif %}</span>
+              </div>
+              <details><summary>Materialien · {{ (row.hours|round(1)|string).replace('.', ',') }} h</summary>
+                {% for material in row.materials %}{{ material.name }} × {{ material.quantity }}{% if not loop.last %} · {% endif %}{% endfor %} (je Lauf, ohne Bonus)
+                {% if row.missing %}<br><span class="rb-bad">Kein Preis: {{ row.missing|join(", ") }}</span>{% endif %}
+              </details>
+            </td>
+            <td class="num">{{ "{:,}".format(row.output_total).replace(",", ".") }}</td>
+            <td class="num">{{ row.input_cost|isk if row.input_cost is not none else "—" }}</td>
+            <td class="num">{{ row.output_value|isk if row.output_value is not none else "—" }}</td>
+            <td class="num">{{ row.job_cost|isk }}</td>
+            <td class="num">{{ row.scc_fee|isk }}</td>
+            <td class="num {{ 'rb-good' if row.profit is not none and row.profit > 0 else 'rb-bad' if row.profit is not none }}">{{ ("+" if row.profit is not none and row.profit > 0 else "") ~ (row.profit|isk if row.profit is not none else "—") }}</td>
+            <td class="num">{{ row.profit_per_unit|isk if row.profit_per_unit is not none else "—" }}</td>
+            <td class="num">{{ ("%.1f %%"|format(row.margin)).replace(".", ",") if row.margin is not none else "—" }}</td>
+            <td class="num">{{ row.profit_per_hour|isk if row.profit_per_hour is not none else "—" }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="10">Im SDE wurden keine Reaktionsformeln gefunden.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Momentaufnahme der besten Order am Handelsknoten (bis zu 10 Minuten zwischengespeichert), ohne Ordervolumen, Maklergebühren, Verkaufssteuer und Transport. Jobkosten = geschätzter Inputwert (ESI-Durchschnittspreise) × (Systemkostenindex + Anlagensteuer); dazu 4 % SCC-Zuschlag. Zeitboni der Structure sind nicht eingerechnet; „Gewinn / h“ nutzt nur den Reactions-Skill.</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const table = document.getElementById("rb-table");
+  if (!table) return;
+  const body = table.tBodies[0];
+  const rows = [...body.querySelectorAll("tr.rb-row")];
+  const search = document.getElementById("rb-search"), category = document.getElementById("rb-category");
+  const complexity = document.getElementById("rb-complexity"), profitable = document.getElementById("rb-profitable");
+  const count = document.getElementById("rb-count");
+  const filter = () => {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const row of rows) {
+      const ok = (!query || row.dataset.name.includes(query))
+        && (!category.value || row.dataset.category === category.value)
+        && (!complexity.value || row.dataset.complexity === complexity.value)
+        && (!profitable.checked || Number(row.dataset.profit) > 0);
+      row.hidden = !ok;
+      if (ok) shown++;
+    }
+    count.textContent = `${shown} von ${rows.length} Reaktionen`;
+  };
+  [search, category, complexity, profitable].forEach(el => el.addEventListener("input", filter));
+  table.querySelectorAll("th[data-sort]").forEach(th => th.addEventListener("click", () => {
+    const key = th.dataset.sort, text = th.dataset.type === "text";
+    const dir = th.getAttribute("aria-sort") === "descending" ? "ascending" : "descending";
+    table.querySelectorAll("th[data-sort]").forEach(other => other.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort", dir);
+    const sign = dir === "ascending" ? 1 : -1;
+    rows.sort((a, b) => {
+      const x = a.dataset[key], y = b.dataset[key];
+      if (text) return sign * x.localeCompare(y);
+      if (x === "" || y === "") return (x === "") - (y === "");
+      return sign * (Number(x) - Number(y));
+    }).forEach(row => body.appendChild(row));
+  }));
+})();
+</script>
+{% endblock %}

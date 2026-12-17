@@ -201,3 +201,69 @@ async def resolve_type_ids(names: list[str]) -> dict[str, int]:
     types = result.get("inventory_types", [])
     by_name = {item["name"].casefold(): item["id"] for item in types}
     return {name: by_name[name.casefold()] for name in cleaned if name.casefold() in by_name}
+
+
+FUZZWORK_AGGREGATES = "https://market.fuzzwork.co.uk/aggregates/"
+_hub_cache: dict[tuple[int, int], tuple[float, dict]] = {}
+HUB_CACHE_SECONDS = 600
+
+
+def _positive(value) -> float | None:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
+
+
+async def _fuzzwork_station_prices(station_id: int, type_ids: list[int]) -> dict[int, dict]:
+    result: dict[int, dict] = {}
+    async with httpx.AsyncClient(timeout=30, headers={"User-Agent": "EVE-World dashboard"}) as client:
+        for start in range(0, len(type_ids), 200):
+            chunk = type_ids[start:start + 200]
+            response = await client.get(
+                FUZZWORK_AGGREGATES,
+                params={"station": station_id, "types": ",".join(map(str, chunk))},
+            )
+            response.raise_for_status()
+            data = response.json()
+            for type_id in chunk:
+                row = data.get(str(type_id)) or {}
+                result[type_id] = {
+                    "highest_buy": _positive((row.get("buy") or {}).get("max")),
+                    "lowest_sell": _positive((row.get("sell") or {}).get("min")),
+                    "error": None,
+                }
+    return result
+
+
+async def hub_prices(hub: dict, type_ids: list[int]) -> tuple[dict[int, dict], str | None]:
+    """Beste Buy-/Sell-Preise vieler Typen an einer NPC-Station, gebündelt und 10 Minuten gecacht.
+
+    Primär über die Fuzzwork-Marktaggregate (eine Anfrage je 200 Typen), bei Fehlern über ESI.
+    Gibt zusätzlich einen Hinweis zurück, falls der Rückfall genutzt wurde.
+    """
+    station_id = int(hub["location_id"])
+    now = time.monotonic()
+    prices: dict[int, dict] = {}
+    missing = []
+    for type_id in dict.fromkeys(type_ids):
+        cached = _hub_cache.get((station_id, type_id))
+        if cached and now - cached[0] < HUB_CACHE_SECONDS:
+            prices[type_id] = cached[1]
+        else:
+            missing.append(type_id)
+    note = None
+    if missing:
+        try:
+            fresh = await _fuzzwork_station_prices(station_id, missing)
+        except (httpx.HTTPError, ValueError) as exc:
+            note = f"Fuzzwork-Marktdaten nicht erreichbar ({exc.__class__.__name__}); Preise direkt über ESI geladen."
+            fresh = await station_order_prices(
+                {"kind": "station", "region_id": hub["region_id"], "location_id": station_id}, missing
+            )
+        for type_id, quote_ in fresh.items():
+            if not quote_.get("error"):
+                _hub_cache[(station_id, type_id)] = (now, quote_)
+            prices[type_id] = quote_
+    return prices, note

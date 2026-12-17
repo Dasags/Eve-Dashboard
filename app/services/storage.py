@@ -227,6 +227,7 @@ def initialize() -> None:
                 ("assets", 0),
                 ("industry", 0),
                 ("refinery", 0),
+                ("reaction-browser", 0),
                 ("incursions", 0),
                 ("marketwatcher", 0),
                 ("planetary-industry", 0),

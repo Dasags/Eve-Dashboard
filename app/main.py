@@ -30,6 +30,8 @@ from app.services.map_data import get_map_data
 from app.services.market import quote as get_market_quote
 from app.services.market import sell_prices as get_sell_prices
 from app.services.market import resolve_type_ids
+from app.services.market import adjusted_prices as get_adjusted_prices, hub_prices
+from app.services import reactions as reaction_service
 from app.services.market import adjusted_prices as get_adjusted_prices
 from app.services.market import station_order_prices
 from app.services.refinery import apply_prices as apply_refinery_prices, calculate as calculate_refinery, parse_inventory
@@ -57,6 +59,7 @@ MODULE_DETAILS = {
     "bpo-bib": ("BPO-Bib", "Eigene Blueprint-Originale und Kopien, ME/TE sowie freigegebene Blueprints."),
     "industry": ("Industry", "Produktionskosten, Materialbedarf und Lagerbestand."),
     "refinery": ("Refinery", "Erze, Eis und andere Gegenstände aufbereiten und Jita-Preise vergleichen."),
+    "reaction-browser": ("Reaction Browser", "Profitabilität aller Reaktionsformeln an einem Handelsknoten."),
     "incursions": ("Incursion", "Aktuelle Sansha-Incursions aus öffentlichen ESI-Daten."),
     "marketwatcher": ("Marketwatcher", "Item-Listen und regionale Marktpreise."),
     "planetary-industry": ("Planetary Industry", "PI-Produktionsketten und Standortpreise."),
@@ -190,6 +193,7 @@ def render(request: Request, page: str, **context):
         "fitting",
         "industry",
         "refinery",
+        "reaction-browser",
         "marketwatcher",
         "incursions",
     )
@@ -1659,6 +1663,60 @@ def industry_page(request: Request):
         stock_warning=None,
         skill_note=None,
         decryptors=list(DECRYPTORS),
+    )
+
+
+REACTION_DEFAULTS = {
+    "runs": "1", "hub": "jita", "material_bonus": "0", "system_cost_index": "5",
+    "facility_tax": "0.25", "reactions_skill": "5", "input_side": "sell", "output_side": "sell",
+}
+
+
+def _bounded_number(raw: str, label: str, low: float, high: float) -> float:
+    try:
+        value = float(str(raw).strip().replace(",", "."))
+    except ValueError as exc:
+        raise ValueError(f"Bitte eine gültige Zahl für {label} eingeben.") from exc
+    if not math.isfinite(value) or not low <= value <= high:
+        raise ValueError(f"{label} muss zwischen {low:g} und {high:g} liegen.")
+    return value
+
+
+@app.get("/reaction-browser")
+async def reaction_browser(request: Request):
+    require_account(request)
+    require_module(request, "reaction-browser")
+    form = {key: request.query_params.get(key, default)[:20] for key, default in REACTION_DEFAULTS.items()}
+    rows, error, price_note = None, None, None
+    if request.query_params.get("calculate"):
+        try:
+            if form["hub"] not in reaction_service.HUBS:
+                raise ValueError("Unbekannter Handelsknoten.")
+            if form["input_side"] not in reaction_service.PRICE_SIDES or form["output_side"] not in reaction_service.PRICE_SIDES:
+                raise ValueError("Unbekannte Preisbasis.")
+            runs = int(_bounded_number(form["runs"], "Läufe", 1, 10000))
+            material_bonus = _bounded_number(form["material_bonus"], "Material-Bonus", 0, 10)
+            system_cost_index = _bounded_number(form["system_cost_index"], "Systemkostenindex", 0, 100)
+            facility_tax = _bounded_number(form["facility_tax"], "Anlagensteuer", 0, 50)
+            skill = int(_bounded_number(form["reactions_skill"], "Reactions-Skill", 0, 5))
+            recipes, (types, groups) = await asyncio.gather(manufacturing_recipes(), type_catalog())
+            reactions = reaction_service.build_reactions(recipes, types, groups)
+            type_ids = sorted({r["product_id"] for r in reactions} | {m["type_id"] for r in reactions for m in r["materials"]})
+            hub = reaction_service.HUBS[form["hub"]]
+            (prices, price_note), adjusted = await asyncio.gather(
+                hub_prices(hub, type_ids), get_adjusted_prices(set(type_ids))
+            )
+            rows = reaction_service.calculate(
+                reactions, prices, adjusted,
+                runs=runs, material_bonus=material_bonus, system_cost_index=system_cost_index,
+                facility_tax=facility_tax, time_factor=skill_time_factor(9, {45746: skill}),
+                input_side=form["input_side"], output_side=form["output_side"],
+            )
+        except (httpx.HTTPError, OSError, RuntimeError, ValueError) as exc:
+            error = str(exc) or "SDE- oder Marktdaten sind momentan nicht erreichbar."
+    return render(
+        request, "reaction_browser.html", form=form, rows=rows, error=error, price_note=price_note,
+        hubs=reaction_service.HUBS,
     )
 
 

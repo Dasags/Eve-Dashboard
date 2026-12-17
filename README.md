@@ -18,7 +18,7 @@ EVE-World meldet deine Charaktere über **EVE SSO** an und lädt Spieldaten live
 |---|---|
 | 🔵 **Pilot** | Übersicht · Char-Dashboard · Charaktere · Skills |
 | 🟡 **Handel & Besitz** | Wallet · Assets · Marketwatcher |
-| 🟢 **Industrie** | Industry · Refinery · Planetary Industry · BPO-Bib |
+| 🟢 **Industrie** | Industry · Refinery · Reaction Browser · Planetary Industry · BPO-Bib |
 | 🟣 **Universum & Flotte** | Sternenkarte · Incursions · Fitting-Tool |
 
 ## Inhalt
@@ -88,7 +88,7 @@ docker compose logs -f            # Logs ansehen
 - Bei Nutzung des fertigen Images aus der GitLab Container Registry in `docker-compose.yml` die Zeile `build: .` entfernen und `IMAGE=registry.gitlab.com/<gruppe>/<projekt>:latest` setzen.
 - Beim Start wird automatisch eine Sicherung der Datenbank in `/data/backups` angelegt (die letzten 7 bleiben).
 - Das Volume `eve-dashboard-data` enthält Datenbank, verschlüsselte Tokens, Wallet-Pläne, Preisverläufe und Daten-Caches. Es bleibt bei Neustarts erhalten und sollte regelmäßig gesichert werden. **Nicht löschen** (kein `docker compose down -v`).
-- Der Container benötigt ausgehenden Internetzugriff auf EVE SSO, ESI, zKillboard und Fuzzwork.
+- Der Container benötigt ausgehenden Internetzugriff auf EVE SSO, ESI, zKillboard und Fuzzwork (`www.fuzzwork.co.uk` für das SDE, `market.fuzzwork.co.uk` für Marktpreise).
 
 ## GitLab CI/CD
 
@@ -145,6 +145,7 @@ tests/                 # unittest/pytest-Tests
 - **Fitting-Tool:** Schiffe, Module und Ladungen in der verschachtelten EVE-Marktgruppen-Struktur (z. B. Ship Equipment › Propulsion Modules › Afterburners) auswählen und Module per Klick oder Drag-and-Drop auf einzelne High-, Mid-, Low-, Rig- und Subsystem-Slots setzen. Die Ansicht zeigt die Rumpf-Slotanzahl, CPU/Powergrid und weitere ESI-Basiswerte einschließlich Basisresistenzen; Fleet Comps mit Mengen sowie EFT-Fitting- und Fleet-JSON-Import/-Export bleiben verfügbar. Optional zeigt der Katalog nur Module, die zum gewählten Rumpf passen (Slotart, Turret-/Launcher-Hardpoints, Rig-Größe, Rumpfbeschränkungen sowie CPU/Powergrid). Marktgruppennamen stammen aus dem englischen SDE. Skills, Modulboni, DPS und Stabilität werden nicht simuliert.
 - **Industry:** Materialbedarf, optionale Komponentenfertigung, Charakter-Assetbestand, Produktionszeiten und Kostenschätzung im PI-Terminal-Stil mit Charakterauswahl über Kacheln.
 - **Refinery:** Per Copy & Paste Erze, Eis und andere aufbereitbare Gegenstände mit frei einstellbarer Gesamtausbeute anhand der SDE-Losgrößen und Recyclingmengen in Mineralien bzw. andere Produkte umrechnen. Zeigt Restmengen und Jita-4-4-Kauf-/Verkaufspreise für Eingang und Ergebnis; Gebühren, Steuern, Ordervolumen und Transport sind nicht enthalten. Die englischen Gegenstandsnamen und die effektive Ausbeute aus dem Spiel verwenden; die Ergebnisse sind Schätzungen.
+- **Reaction Browser:** Berechnet mit einem Klick die Profitabilität aller veröffentlichten Reaktionsformeln aus dem SDE an einem wählbaren Handelsknoten (Jita, Amarr, Dodixie, Rens, Hek). Einstellbar sind Läufe, Einkauf und Verkauf über Sell- oder Buy-Orders, Material-Bonus der Rigs, Systemkostenindex, Anlagensteuer und Reactions-Skill. Die Tabelle zeigt Materialkosten, Verkaufswert, Jobkosten, 4 % SCC-Zuschlag, Gewinn, Gewinn pro Stück, Marge und Gewinn pro Stunde; sie lässt sich nach Name, Kategorie (Composite/Biochemical/Hybrid) und Stufe (einfach oder aus anderen Reaktionen) filtern und per Klick auf die Spalten sortieren. Preise kommen gebündelt aus den Fuzzwork-Marktaggregaten (10 Minuten zwischengespeichert, Rückfall auf ESI). Maklergebühren, Verkaufssteuer, Ordervolumen, Transport und Zeitboni der Structure sind nicht enthalten.
 - **Planetary Industry:** PI-Ketten mit wählbarer Einkaufsstufe, Zykluszeiten und Preisvergleich je Standort. Reiter „Kolonien“ zeigt als PI-Terminal die echten Kolonien des Charakters (Extraktor-Restzeiten, Fabriken, Status grün/gelb/rot) und benötigt `esi-planets.manage_planets.v1` (erneute EVE-SSO-Anmeldung nötig).
 - **Incursions:** aktuelle Incursion-Daten aus ESI.
 - **Administration:** Passwort- oder optionaler Authentik-OIDC-Login, Module, Standorte und Startseiten-Einstellungen.

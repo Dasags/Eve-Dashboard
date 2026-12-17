@@ -3,13 +3,13 @@
 {%- set enabled = (nav_primary + nav_rest)|map(attribute="name")|list -%}
 {%- set labels = {
   "skills": "Skills", "wallet": "Wallet", "assets": "Assets", "marketwatcher": "Marketwatcher",
-  "industry": "Industry", "refinery": "Refinery", "planetary-industry": "Planetary Industry",
+  "industry": "Industry", "refinery": "Refinery", "reaction-browser": "Reaction Browser", "planetary-industry": "Planetary Industry",
   "bpo-bib": "BPO-Bib", "incursions": "Incursions", "fitting": "Fitting-Tool",
 } -%}
 {%- set groups = [
   ("pilot", "Pilot", ["skills"]),
   ("trade", "Handel & Besitz", ["wallet", "assets", "marketwatcher"]),
-  ("industry", "Industrie", ["industry", "refinery", "planetary-industry", "bpo-bib"]),
+  ("industry", "Industrie", ["industry", "refinery", "reaction-browser", "planetary-industry", "bpo-bib"]),
   ("universe", "Universum & Flotte", ["incursions", "fitting"]),
 ] -%}
 {%- set grouped = labels.keys()|list -%}
