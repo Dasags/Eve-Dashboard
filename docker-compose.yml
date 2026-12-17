@@ -3,8 +3,12 @@
 # Die Werte hinter ":-" sind nur Platzhalter und müssen ersetzt werden.
 services:
   eve-world:
-    image: ${IMAGE:-eve-dashboard:latest}   # z. B. registry.gitlab.com/<gruppe>/<projekt>:latest
-    build: .                                 # entfernen, wenn ein fertiges Image aus der Registry genutzt wird
+    image: ${IMAGE:-eve-dashboard:latest}
+    build:
+      # Standard: aus diesem Ordner bauen. Für Dockhand/Portainer ohne lokalen Klon direkt aus GitLab:
+      #   BUILD_CONTEXT=https://gitlab.daslayertv.net/dklingsporn/Eve-Dashboard.git#main
+      # Bei einem fertigen Image aus der Container Registry diesen build-Block entfernen und IMAGE setzen.
+      context: ${BUILD_CONTEXT:-.}
     container_name: eve-world
     restart: unless-stopped
     ports:

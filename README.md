@@ -75,6 +75,7 @@ Alle Einstellungen kommen aus Umgebungsvariablen. Vorlage: [`.env.example`](.env
 | `APP_NAME` | | Angezeigter Name (Standard: `EVE-World`) |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | | Optionaler Admin-Login über Authentik (Redirect-URI: `PUBLIC_URL/admin/oidc/callback`) |
 | `OIDC_ADMIN_GROUP` | | Nur diese Authentik-Gruppe darf in den Admin-Bereich |
+| `BUILD_CONTEXT` | | Build-Quelle: `.` (Standard) oder eine Git-Adresse wie `https://gitlab.daslayertv.net/dklingsporn/Eve-Dashboard.git#main` |
 | `IMAGE` | | Image-Name in `docker-compose.yml`, z. B. aus der GitLab-Registry |
 
 ## Betrieb, Updates und Backups
@@ -84,8 +85,9 @@ docker compose up --build -d      # bauen und starten
 docker compose logs -f            # Logs ansehen
 ```
 
+- **Direkt aus GitLab bauen (ohne lokalen Klon, z. B. in Dockhand):** `BUILD_CONTEXT=https://gitlab.daslayertv.net/dklingsporn/Eve-Dashboard.git#main` setzen. Docker lädt das Repository beim Bauen selbst; nach Änderungen in GitLab den Stack mit Image-Build neu deployen (`docker compose build --no-cache && docker compose up -d`). Ist das Projekt privat, gehört ein Deploy-Token in die Adresse: `https://<name>:<token>@gitlab.daslayertv.net/...`.
 - In Dockhand nach Änderungen am Repository den Stack neu bauen bzw. mit Image-Build neu deployen.
-- Bei Nutzung des fertigen Images aus der GitLab Container Registry in `docker-compose.yml` die Zeile `build: .` entfernen und `IMAGE=registry.gitlab.com/<gruppe>/<projekt>:latest` setzen.
+- Bei Nutzung des fertigen Images aus der GitLab Container Registry in `docker-compose.yml` den `build:`-Block entfernen und `IMAGE=registry.gitlab.com/<gruppe>/<projekt>:latest` setzen.
 - Beim Start wird automatisch eine Sicherung der Datenbank in `/data/backups` angelegt (die letzten 7 bleiben).
 - Das Volume `eve-dashboard-data` enthält Datenbank, verschlüsselte Tokens, Wallet-Pläne, Preisverläufe und Daten-Caches. Es bleibt bei Neustarts erhalten und sollte regelmäßig gesichert werden. **Nicht löschen** (kein `docker compose down -v`).
 - Der Container benötigt ausgehenden Internetzugriff auf EVE SSO, ESI, zKillboard und Fuzzwork (`www.fuzzwork.co.uk` für das SDE, `market.fuzzwork.co.uk` für Marktpreise).
